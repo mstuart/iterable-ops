@@ -33,6 +33,10 @@ import {filter} from 'iterable-ops';
 //=> [2, 4]
 ```
 */
+export function filter<T, S extends T>(
+  iterable: Iterable<T>,
+  shouldInclude: (item: T) => item is S
+): Generator<S>;
 export function filter<T>(
   iterable: Iterable<T>,
   shouldInclude: (item: T) => boolean

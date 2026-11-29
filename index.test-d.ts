@@ -15,6 +15,10 @@ import {
 expectType<Generator<number>>(map([1, 2, 3], (x) => x * 2));
 expectType<Generator<string>>(map([1, 2, 3], String));
 expectType<Generator<number>>(filter([1, 2, 3], (x) => x > 1));
+const mixedValues: (number | undefined)[] = [1, undefined, 2];
+expectType<Generator<number>>(
+  filter(mixedValues, (value): value is number => value !== undefined)
+);
 expectType<Generator<number>>(take([1, 2, 3], 2));
 expectType<Generator<number>>(drop([1, 2, 3], 1));
 expectType<Generator<number[]>>(chunk([1, 2, 3], 2));

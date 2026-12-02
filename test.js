@@ -341,6 +341,17 @@ test("filterAsync filters async iterable", async (t) => {
   t.deepEqual(result, [2, 4]);
 });
 
+test("filterAsync filters resolved values with a synchronous predicate", async (t) => {
+  const result = [];
+  for await (const item of filterAsync(
+    [Promise.resolve(1), Promise.resolve("two")],
+    (value) => typeof value === "string"
+  )) {
+    result.push(item);
+  }
+  t.deepEqual(result, ["two"]);
+});
+
 test("filterAsync with async predicate", async (t) => {
   async function* generate() {
     await Promise.resolve();

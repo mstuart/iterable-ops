@@ -61,6 +61,20 @@ expectType<AsyncGenerator<number>>(
 );
 expectType<AsyncGenerator<number>>(filterAsync([1, 2], (item) => item > 1));
 const predicateResult: PromiseLike<boolean> = Promise.resolve(true);
+const mixed: (string | number)[] = [1, "two"];
+const isString = (item: string | number): item is string =>
+  typeof item === "string";
+expectType<AsyncGenerator<string>>(filterAsync(mixed, isString));
+expectType<AsyncGenerator<string>>(
+  filterAsync(
+    mixed.map((item) => Promise.resolve(item)),
+    isString
+  )
+);
+async function* mixedAsync() {
+  yield* mixed;
+}
+expectType<AsyncGenerator<string>>(filterAsync(mixedAsync(), isString));
 expectType<AsyncGenerator<number>>(
   filterAsync(generate(), () => predicateResult)
 );

@@ -187,6 +187,14 @@ for await (const item of filterAsync(gen(), x => x > 1)) {
 }
 ```
 */
+export function filterAsync<T, S extends T>(
+  iterable: AsyncIterable<T>,
+  function_: (item: T) => item is S
+): AsyncGenerator<S>;
+export function filterAsync<T, S extends Awaited<T>>(
+  iterable: Iterable<T>,
+  function_: (item: Awaited<T>) => item is S
+): AsyncGenerator<S>;
 export function filterAsync<T>(
   iterable: AsyncIterable<T>,
   function_: (item: T) => boolean | PromiseLike<boolean>

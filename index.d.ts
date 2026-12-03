@@ -169,6 +169,10 @@ export function mapAsync<T, U>(
   iterable: Iterable<T>,
   function_: (item: Awaited<T>) => U
 ): AsyncGenerator<Awaited<U>>;
+export function mapAsync<T, S, U>(
+  iterable: AsyncIterable<T> | Iterable<S>,
+  function_: (item: T | Awaited<S>) => U
+): AsyncGenerator<Awaited<U>>;
 
 /**
 Lazily filter items in an iterable or async iterable.

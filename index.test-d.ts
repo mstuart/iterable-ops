@@ -53,6 +53,13 @@ expectType<Generator<[number, string, boolean]>>(
   zip([1], ["a"], new Set([true]))
 );
 expectType<AsyncGenerator<number>>(mapAsync([1, 2], (item) => item * 2));
+declare const maybeAsync: AsyncIterable<string> | Iterable<Promise<number>>;
+expectType<AsyncGenerator<string>>(
+  mapAsync(maybeAsync, (item) => {
+    expectType<string | number>(item);
+    return String(item);
+  })
+);
 expectType<AsyncGenerator<number>>(
   mapAsync([Promise.resolve(1)], (item) => {
     expectType<number>(item);

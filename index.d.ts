@@ -22,7 +22,7 @@ export function map<T, U>(
 Lazily filter items in an iterable.
 
 @param iterable - The input iterable.
-@param shouldInclude - The predicate function.
+@param shouldInclude - A predicate function whose truthy results include items.
 @returns A generator yielding items that pass the predicate.
 
 @example
@@ -39,7 +39,7 @@ export function filter<T, S extends T>(
 ): Generator<S>;
 export function filter<T>(
   iterable: Iterable<T>,
-  shouldInclude: (item: T) => boolean
+  shouldInclude: (item: T) => unknown
 ): Generator<T>;
 
 /**
@@ -169,12 +169,16 @@ export function mapAsync<T, U>(
   iterable: Iterable<T>,
   function_: (item: Awaited<T>) => U
 ): AsyncGenerator<Awaited<U>>;
+export function mapAsync<T, S, U>(
+  iterable: AsyncIterable<T> | Iterable<S>,
+  function_: (item: T | Awaited<S>) => U
+): AsyncGenerator<Awaited<U>>;
 
 /**
 Lazily filter items in an iterable or async iterable.
 
 @param iterable - The input iterable or async iterable.
-@param function_ - The predicate function.
+@param function_ - A predicate function whose awaited truthy results include items.
 @returns An async generator yielding items that pass the predicate.
 
 @example
@@ -187,11 +191,19 @@ for await (const item of filterAsync(gen(), x => x > 1)) {
 }
 ```
 */
+export function filterAsync<T, S extends T>(
+  iterable: AsyncIterable<T>,
+  function_: (item: T) => item is S
+): AsyncGenerator<S>;
+export function filterAsync<T, S extends Awaited<T>>(
+  iterable: Iterable<T>,
+  function_: (item: Awaited<T>) => item is S
+): AsyncGenerator<S>;
 export function filterAsync<T>(
   iterable: AsyncIterable<T>,
-  function_: (item: T) => boolean | PromiseLike<boolean>
+  function_: (item: T) => unknown
 ): AsyncGenerator<T>;
 export function filterAsync<T>(
   iterable: Iterable<T>,
-  function_: (item: Awaited<T>) => boolean | PromiseLike<boolean>
+  function_: (item: Awaited<T>) => unknown
 ): AsyncGenerator<Awaited<T>>;

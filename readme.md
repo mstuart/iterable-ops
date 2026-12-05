@@ -89,7 +89,7 @@ Async version of `map` for async iterables.
 
 ### filterAsync(iterable, function_)
 
-Async version of `filter` for async iterables.
+Async version of `filter` for sync or async iterables. Yields items when the awaited predicate result is truthy.
 
 ## Related
 

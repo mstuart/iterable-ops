@@ -44,6 +44,10 @@ test("filter selects matching items", (t) => {
   t.deepEqual([...filter([1, 2, 3, 4], (x) => x % 2 === 0)], [2, 4]);
 });
 
+test("filter accepts truthy non-boolean predicate results", (t) => {
+  t.deepEqual([...filter([0, 1, 2], (x) => x)], [1, 2]);
+});
+
 test("filter with no matches", (t) => {
   t.deepEqual([...filter([1, 2, 3], (x) => x > 10)], []);
 });
@@ -366,6 +370,14 @@ test("filterAsync with async predicate", async (t) => {
   }
 
   t.deepEqual(result, [2, 3]);
+});
+
+test("filterAsync includes values for truthy awaited predicate results", async (t) => {
+  const result = [];
+  for await (const item of filterAsync([0, 1, 2], async (x) => x)) {
+    result.push(item);
+  }
+  t.deepEqual(result, [1, 2]);
 });
 
 test("filterAsync with empty async iterable", async (t) => {

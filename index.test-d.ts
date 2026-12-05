@@ -15,6 +15,7 @@ import {
 expectType<Generator<number>>(map([1, 2, 3], (x) => x * 2));
 expectType<Generator<string>>(map([1, 2, 3], String));
 expectType<Generator<number>>(filter([1, 2, 3], (x) => x > 1));
+expectType<Generator<number>>(filter([0, 1, 2], (x) => x));
 const mixedValues: (number | undefined)[] = [1, undefined, 2];
 expectType<Generator<number>>(
   filter(mixedValues, (value): value is number => value !== undefined)
@@ -67,6 +68,12 @@ expectType<AsyncGenerator<number>>(
   })
 );
 expectType<AsyncGenerator<number>>(filterAsync([1, 2], (item) => item > 1));
+expectType<AsyncGenerator<number>>(
+  filterAsync([0, 1, 2], async (item) => item)
+);
+expectType<AsyncGenerator<number>>(
+  filterAsync(generate(), (item) => (item > 1 ? "keep" : ""))
+);
 const predicateResult: PromiseLike<boolean> = Promise.resolve(true);
 const mixed: (string | number)[] = [1, "two"];
 const isString = (item: string | number): item is string =>

@@ -99,7 +99,8 @@ export function* zip(...iterables) {
       return;
     }
 
-    for (;;) {
+    // biome-ignore lint/suspicious/noUnnecessaryConditions: The loop finishes when an input iterator is exhausted.
+    while (true) {
       const results = [];
       for (const [index, iterator] of iterators.entries()) {
         const result = iterator.next();

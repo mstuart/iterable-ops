@@ -77,7 +77,8 @@ test("take with count of 0", (t) => {
 test("take with infinite generator", (t) => {
   function* infiniteNumbers() {
     let index = 0;
-    for (;;) {
+    // biome-ignore lint/suspicious/noUnnecessaryConditions: The fixture deliberately models an endless iterator.
+    while (true) {
       yield index;
       index += 1;
     }

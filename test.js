@@ -357,6 +357,25 @@ test("filterAsync filters resolved values with a synchronous predicate", async (
   t.deepEqual(result, ["two"]);
 });
 
+test("filterAsync selects matching values from either source kind", async (t) => {
+  async function* generate() {
+    await Promise.resolve();
+    yield "first";
+    yield 2;
+  }
+
+  const isString = (value) => typeof value === "string";
+  t.deepEqual(await Array.fromAsync(filterAsync(generate(), isString)), [
+    "first",
+  ]);
+  t.deepEqual(
+    await Array.fromAsync(
+      filterAsync([Promise.resolve(1), Promise.resolve("second")], isString)
+    ),
+    ["second"]
+  );
+});
+
 test("filterAsync with async predicate", async (t) => {
   async function* generate() {
     await Promise.resolve();

@@ -207,3 +207,11 @@ export function filterAsync<T>(
   iterable: Iterable<T>,
   function_: (item: Awaited<T>) => unknown
 ): AsyncGenerator<Awaited<T>>;
+export function filterAsync<T, U, S extends T | Awaited<U>>(
+  iterable: AsyncIterable<T> | Iterable<U>,
+  function_: (item: T | Awaited<U>) => item is S
+): AsyncGenerator<Awaited<S>>;
+export function filterAsync<T, U>(
+  iterable: AsyncIterable<T> | Iterable<U>,
+  function_: (item: T | Awaited<U>) => unknown
+): AsyncGenerator<Awaited<T> | Awaited<U>>;

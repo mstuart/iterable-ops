@@ -92,3 +92,10 @@ expectType<AsyncGenerator<string>>(filterAsync(mixedAsync(), isString));
 expectType<AsyncGenerator<number>>(
   filterAsync(generate(), () => predicateResult)
 );
+expectType<AsyncGenerator<string | number>>(
+  filterAsync(maybeAsync, (item) => {
+    expectType<string | number>(item);
+    return Promise.resolve(Boolean(item));
+  })
+);
+expectType<AsyncGenerator<string>>(filterAsync(maybeAsync, isString));

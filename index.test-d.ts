@@ -24,12 +24,17 @@ expectType<Generator<number>>(take([1, 2, 3], 2));
 expectType<Generator<number>>(drop([1, 2, 3], 1));
 expectType<Generator<number[]>>(chunk([1, 2, 3], 2));
 expectType<Generator<[number, string]>>(zip([1, 2], ["a", "b"]));
-expectType<Generator>(
+expectType<Generator<number>>(
   flatten([
     [1, 2],
     [3, 4],
   ])
 );
+expectType<Generator<number[]>>(flatten([[1], [2]], 0));
+expectType<Generator<number>>(flatten([new Set([1, 2])], 1));
+declare const nestedOrScalar: Iterable<number[] | "hello" | null>;
+expectType<Generator<number | "hello" | null>>(flatten(nestedOrScalar));
+expectType<Generator<number | number[]>>(flatten([[1, [2]], [3]]));
 expectType<Generator<number>>(unique([1, 2, 2, 3]));
 
 async function* generate(): AsyncGenerator<number> {

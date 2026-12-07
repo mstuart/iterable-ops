@@ -247,6 +247,20 @@ test("flatten with nested arrays (depth 1)", (t) => {
   t.deepEqual([...flatten([[1, [2]], [3]])], [1, [2], 3]);
 });
 
+test("flatten with depth zero preserves nested items", (t) => {
+  const nested = [1, 2];
+  const result = [...flatten([nested, "hello", null], 0)];
+  t.is(result[0], nested);
+  t.deepEqual(result, [nested, "hello", null]);
+});
+
+test("flatten one level preserves scalar items alongside iterables", (t) => {
+  t.deepEqual(
+    [...flatten([new Set([1, 2]), "hello", null])],
+    [1, 2, "hello", null]
+  );
+});
+
 test("flatten with depth 2", (t) => {
   t.deepEqual([...flatten([[1, [2, [3]]]], 2)], [1, 2, [3]]);
 });

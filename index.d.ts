@@ -126,6 +126,11 @@ import {flatten} from 'iterable-ops';
 //=> [1, 2, 3, [4]]
 ```
 */
+export function flatten<T>(iterable: Iterable<T>, depth: 0): Generator<T>;
+export function flatten<T>(
+  iterable: Iterable<T>,
+  depth?: 1
+): Generator<T extends string ? T : T extends Iterable<infer U> ? U : T>;
 export function flatten(iterable: Iterable<unknown>, depth?: number): Generator;
 
 /**

@@ -121,7 +121,9 @@ Yields items from nested iterables, flattening up to `depth` levels. Default: `1
 
 ### unique(iterable)
 
-Yields only the first occurrence of each value.
+Yields the original value from each first occurrence, using the same equality as
+`Set`. Repeated `NaN` values and signed zeros compare equal. Objects compare by
+reference, so two separate objects with the same properties are both yielded.
 
 ### mapAsync(iterable, function_)
 

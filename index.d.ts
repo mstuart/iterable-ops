@@ -134,7 +134,7 @@ export function flatten<T>(
 export function flatten(iterable: Iterable<unknown>, depth?: number): Generator;
 
 /**
-Lazily yield only unique items from an iterable.
+Lazily yield the original item from each first occurrence using Set equality.
 
 @param iterable - The input iterable.
 @returns A generator yielding unique items.

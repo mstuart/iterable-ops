@@ -294,6 +294,20 @@ test("unique preserves first occurrence order", (t) => {
   t.deepEqual([...unique([3, 1, 2, 1, 3])], [3, 1, 2]);
 });
 
+test("unique uses Set equality and yields the original first occurrence", (t) => {
+  const first = { id: 1 };
+  const second = { id: 1 };
+  const result = [
+    ...unique([-0, 0, Number.NaN, Number.NaN, first, second, first]),
+  ];
+
+  t.is(result.length, 4);
+  t.true(Object.is(result[0], -0));
+  t.true(Number.isNaN(result[1]));
+  t.is(result[2], first);
+  t.is(result[3], second);
+});
+
 test("unique with no duplicates", (t) => {
   t.deepEqual([...unique([1, 2, 3])], [1, 2, 3]);
 });

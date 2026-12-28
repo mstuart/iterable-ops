@@ -72,3 +72,24 @@ test("chunk rejects invalid sizes before pulling source data", (t) => {
   }
   t.false(pulled);
 });
+
+test("zip rejects a primitive iterator result and closes the other source", (t) => {
+  let closed = false;
+  function* first() {
+    try {
+      yield 1;
+    } finally {
+      closed = true;
+    }
+  }
+  const invalid = {
+    [Symbol.iterator]() {
+      return { next: () => 42 };
+    },
+  };
+  t.throws(() => zip(first(), invalid).next(), {
+    instanceOf: TypeError,
+    message: "Iterator next() must return an object",
+  });
+  t.true(closed);
+});

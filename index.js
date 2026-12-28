@@ -104,6 +104,12 @@ export function* zip(...iterables) {
       const results = [];
       for (const [index, iterator] of iterators.entries()) {
         const result = iterator.next();
+        if (
+          result === null ||
+          (typeof result !== "object" && typeof result !== "function")
+        ) {
+          throw new TypeError("Iterator next() must return an object");
+        }
         // Read done once and stop without pulling later inputs.
         done[index] = Boolean(result.done);
         if (done[index]) {

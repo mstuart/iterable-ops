@@ -59,6 +59,15 @@ export function* chunk(iterable, size) {
   }
 }
 
+function assertIteratorResult(result, method) {
+  if (
+    result === null ||
+    (typeof result !== "object" && typeof result !== "function")
+  ) {
+    throw new TypeError(`Iterator ${method}() must return an object`);
+  }
+}
+
 // Close every iterator that has not finished on its own, then surface the
 // first error a `.return()` raised — unless the zip body itself already threw,
 // in which case that original error must win. Kept out of zip's `finally`
@@ -72,7 +81,10 @@ function closeUnfinishedIterators(iterators, done, iterationFailed) {
       continue;
     }
     try {
-      iterator.return?.();
+      const close = iterator.return;
+      if (close !== undefined && close !== null) {
+        assertIteratorResult(Reflect.apply(close, iterator, []), "return");
+      }
     } catch (error) {
       if (!hasCleanupError) {
         cleanupError = error;
@@ -104,12 +116,7 @@ export function* zip(...iterables) {
       const results = [];
       for (const [index, iterator] of iterators.entries()) {
         const result = iterator.next();
-        if (
-          result === null ||
-          (typeof result !== "object" && typeof result !== "function")
-        ) {
-          throw new TypeError("Iterator next() must return an object");
-        }
+        assertIteratorResult(result, "next");
         // Read done once and stop without pulling later inputs.
         done[index] = Boolean(result.done);
         if (done[index]) {

@@ -93,3 +93,30 @@ test("zip rejects a primitive iterator result and closes the other source", (t) 
   });
   t.true(closed);
 });
+
+test("zip rejects a primitive close result and still closes the remaining source", (t) => {
+  let closed = false;
+  const invalid = {
+    [Symbol.iterator]() {
+      return {
+        next: () => ({ done: false, value: 1 }),
+        return: () => 42,
+      };
+    },
+  };
+  function* remaining() {
+    try {
+      yield 2;
+    } finally {
+      closed = true;
+    }
+  }
+
+  const iterator = zip(invalid, remaining(), [3]);
+  t.deepEqual(iterator.next(), { done: false, value: [1, 2, 3] });
+  t.throws(() => iterator.next(), {
+    instanceOf: TypeError,
+    message: "Iterator return() must return an object",
+  });
+  t.true(closed);
+});

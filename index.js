@@ -104,8 +104,11 @@ export function* zip(...iterables) {
   try {
     for (const iterable of iterables) {
       const iterator = iterable[Symbol.iterator]();
-      iterators.push({ iterator, next: iterator.next });
+      iterators.push({ iterator });
       done.push(false);
+    }
+    for (const entry of iterators) {
+      entry.next = entry.iterator.next;
     }
 
     if (iterators.length === 0) {

@@ -46,3 +46,24 @@ test("zip reuses each iterator's next method with its receiver", (t) => {
   );
   t.is(lookups, 1);
 });
+
+test("zip closes an acquired iterator when its next getter throws", (t) => {
+  const failure = new Error("cannot read next");
+  let closes = 0;
+  const iterator = {
+    get next() {
+      throw failure;
+    },
+    return() {
+      closes += 1;
+      return { done: true };
+    },
+  };
+  const source = { [Symbol.iterator]: () => iterator };
+
+  t.is(
+    t.throws(() => zip(source).next()),
+    failure
+  );
+  t.is(closes, 1);
+});

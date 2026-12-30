@@ -22,3 +22,27 @@ test("stops before reading later iterators once a shortest input ends", (t) => {
   t.is(reads, 0);
   t.is(closes, 1);
 });
+
+test("zip reuses each iterator's next method with its receiver", (t) => {
+  let lookups = 0;
+  const iterator = {
+    index: 0,
+    get next() {
+      lookups += 1;
+      return function () {
+        this.index += 1;
+        return { done: this.index > 2, value: this.index };
+      };
+    },
+  };
+  const source = { [Symbol.iterator]: () => iterator };
+
+  t.deepEqual(
+    [...zip(source, ["a", "b"])],
+    [
+      [1, "a"],
+      [2, "b"],
+    ]
+  );
+  t.is(lookups, 1);
+});

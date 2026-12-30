@@ -76,7 +76,7 @@ function assertIteratorResult(result, method) {
 function closeUnfinishedIterators(iterators, done, iterationFailed) {
   let cleanupError;
   let hasCleanupError = false;
-  for (const [index, iterator] of iterators.entries()) {
+  for (const [index, { iterator }] of iterators.entries()) {
     if (done[index]) {
       continue;
     }
@@ -103,7 +103,8 @@ export function* zip(...iterables) {
   let iterationFailed = false;
   try {
     for (const iterable of iterables) {
-      iterators.push(iterable[Symbol.iterator]());
+      const iterator = iterable[Symbol.iterator]();
+      iterators.push({ iterator, next: iterator.next });
       done.push(false);
     }
 
@@ -111,11 +112,10 @@ export function* zip(...iterables) {
       return;
     }
 
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: The loop finishes when an input iterator is exhausted.
     while (true) {
       const results = [];
-      for (const [index, iterator] of iterators.entries()) {
-        const result = iterator.next();
+      for (const [index, { iterator, next }] of iterators.entries()) {
+        const result = Reflect.apply(next, iterator, []);
         assertIteratorResult(result, "next");
         // Read done once and stop without pulling later inputs.
         done[index] = Boolean(result.done);

@@ -466,3 +466,35 @@ test("composing filter and map", (t) => {
     [20, 40]
   );
 });
+
+test("flatten acquires an accessor-backed nested iterator once", (t) => {
+  let reads = 0;
+  const nested = {
+    values: [1, 2],
+    get [Symbol.iterator]() {
+      reads += 1;
+      if (reads > 1) {
+        throw new Error("Iterator already acquired");
+      }
+      return function iterator() {
+        return this.values[Symbol.iterator]();
+      };
+    },
+  };
+  t.deepEqual([...flatten([nested])], [1, 2]);
+  t.is(reads, 1);
+});
+
+test("take and drop reject NaN without pulling the source", (t) => {
+  const source = {
+    [Symbol.iterator]() {
+      t.fail("The iterator must not be acquired");
+      return [][Symbol.iterator]();
+    },
+  };
+  for (const operation of [take, drop]) {
+    t.throws(() => [...operation(source, Number.NaN)], {
+      instanceOf: RangeError,
+    });
+  }
+});

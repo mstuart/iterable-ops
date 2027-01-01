@@ -13,6 +13,10 @@ export function* filter(iterable, function_) {
 }
 
 export function* take(iterable, count) {
+  if (Number.isNaN(count)) {
+    throw new RangeError("Expected count to be a number other than NaN");
+  }
+
   if (count <= 0) {
     return;
   }
@@ -30,6 +34,10 @@ export function* take(iterable, count) {
 }
 
 export function* drop(iterable, count) {
+  if (Number.isNaN(count)) {
+    throw new RangeError("Expected count to be a number other than NaN");
+  }
+
   let index = 0;
   for (const item of iterable) {
     if (index >= count) {
@@ -140,14 +148,15 @@ export function* zip(...iterables) {
 
 export function* flatten(iterable, depth = 1) {
   for (const item of iterable) {
-    if (
-      depth > 0 &&
-      item !== null &&
-      item !== undefined &&
-      typeof item[Symbol.iterator] === "function" &&
-      typeof item !== "string"
-    ) {
-      yield* flatten(item, depth - 1);
+    const iterate =
+      depth > 0 && typeof item !== "string"
+        ? item?.[Symbol.iterator]
+        : undefined;
+    if (typeof iterate === "function") {
+      yield* flatten(
+        { [Symbol.iterator]: () => Reflect.apply(iterate, item, []) },
+        depth - 1
+      );
     } else {
       yield item;
     }

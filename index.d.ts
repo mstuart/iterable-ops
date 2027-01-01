@@ -46,7 +46,7 @@ export function filter<T>(
 Lazily take the first `count` items from an iterable.
 
 @param iterable - The input iterable.
-@param count - The number of items to take.
+@param count - The number of items to take. NaN throws RangeError when iteration begins.
 @returns A generator yielding at most `count` items.
 
 @example
@@ -63,7 +63,7 @@ export function take<T>(iterable: Iterable<T>, count: number): Generator<T>;
 Lazily skip the first `count` items from an iterable.
 
 @param iterable - The input iterable.
-@param count - The number of items to skip.
+@param count - The number of items to skip. NaN throws RangeError when iteration begins.
 @returns A generator yielding items after skipping `count`.
 
 @example
